@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platonus — Тестирование</title>
+    <style>
+        :root {
+            --bg-body: #f1f3f6;
+            --bg-card: #ffffff;
+            --sidebar-bg: #263238;
+            --sidebar-hover: #37474f;
+            --sidebar-active: #1e282d;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --border-color: #e5e8ec;
+            --crimson-btn: #c2185b;
+            --blue-btn: #0069d9;
+            --green-answered: #00a878;
+            --blue-current: #0056b3;
+            --gray-unanswered: #e9ecef;
+            --red-wrong: #dc3545;
+            --yellow-star: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя системная панель (Navbar) */
+        .top-navbar {
+            background: #ffffff;
+            height: 50px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .burger-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sitemap-btn {
+            background-color: var(--crimson-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lang-switch {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .lang-switch span.active {
+            color: #000;
+            font-weight: 700;
+        }
+
+        .mail-icon-wrap {
+            position: relative;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .mail-badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #e53935;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 8px;
+        }
+
+        .mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #cfd8dc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #37474f;
+            position: relative;
+        }
+
+        .mini-avatar::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #4caf50;
+            border: 1.5px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        /* Основной макет с левой панелью */
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #cfd8dc;
+            flex-shrink: 0;
+            transition: margin-left 0.25s ease, transform 0.25s ease;
+            z-index: 90;
+        }
+
+        .sidebar.collapsed {
+            margin-left: -240px;
+        }
+
+        .sidebar-header {
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #1c262b;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 8px 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            color: #b0bec5;
+            text-decoration: none;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-menu li a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-menu li.active a {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            border-left-color: var(--crimson-btn);
+            font-weight: 500;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 50px 0 0 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 85;
+        }
+
+        /* Контентная область */
+        .main-content {
+            flex: 1;
+            padding: 14px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        /* Верхняя карточка студента и таймера */
+        .student-card-top {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f2f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .student-card-body {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .student-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 2px solid #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #475569;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .student-avatar::after {
+            content: "";
+            width: 13px;
+            height: 13px;
+            background: #22c55e;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+        }
+
+        .subject-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .subject-info span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .timer-box {
+            text-align: right;
+            margin-left: auto;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .timer-value {
+            font-size: 23px;
+            font-weight: 500;
+            color: #495057;
+            margin: 4px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-text {
+            font-size: 11.5px;
+            color: #007bff;
+            margin-bottom: 8px;
+        }
+
+        .show-all-btn {
+            background-color: var(--blue-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .show-all-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Карточка вопроса */
+        .question-card {
+            padding: 18px 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .q-nav-arrows {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13.5px;
+            color: #555;
+        }
+
+        .arrow-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #777;
+            padding: 2px 6px;
+        }
+
+        .arrow-btn:hover {
+            color: #000;
+        }
+
+        .q-select {
+            border: none;
+            background: transparent;
+            font-size: 13.5px;
+            color: #444;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #d1d5db;
+            transition: color 0.15s;
+        }
+
+        .star-btn.active {
+            color: var(--yellow-star);
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 13px 16px;
+            background-color: #f8f9fa;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 13.5px;
+            color: #333;
+        }
+
+        .option-item:hover {
+            background-color: #f1f4f8;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 14px;
+            width: 16px;
+            height: 16px;
+            accent-color: #0069d9;
+            cursor: pointer;
+        }
+
+        .option-item.correct-ans {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: 500;
+        }
+
+        .option-item.wrong-ans {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Нижняя сетка и кнопка Завершить */
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 12px;
+        }
+
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 740px;
+        }
+
+        .grid-btn {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--gray-unanswered);
+            color: #495057;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .grid-btn.answered {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.current {
+            background-color: var(--blue-current);
+            color: #ffffff;
+        }
+
+        .grid-btn.flagged::after {
+            content: "★";
+            position: absolute;
+            top: -4px;
+            right: -1px;
+            font-size: 8px;
+            color: var(--yellow-star);
+            text-shadow: 0 0 2px #000;
+        }
+
+        .grid-btn.res-correct {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.res-wrong {
+            background-color: var(--red-wrong);
+            color: #ffffff;
+        }
+
+        .finish-btn {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .finish-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Модальное окно "Показать все вопросы" */
+        .all-questions-panel {
+            display: none;
+            padding: 16px 20px;
+        }
+
+        .all-q-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .all-q-item:hover {
+            background: #f9fafb;
+        }
+
+        /* Результат */
+        .result-banner {
+            display: none;
+            background: #e8f4fd;
+            border: 1px solid #b8daff;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .restart-btn {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Футер как в Platonus */
+        .platonus-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            padding: 16px 0 6px;
+        }
+
+        /* Адаптив для телефонов (как на скриншоте) */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 50px;
+                bottom: 0;
+                left: 0;
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar.collapsed {
+                margin-left: 0;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .student-card-body {
+                align-items: flex-start;
+            }
+            .timer-box {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                border-top: 1px solid #f0f2f5;
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя навигационная панель -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <button class="burger-btn" onclick="toggleSidebar()" title="Меню">&#9776;</button>
+        </div>
+        <div class="nav-right">
+            <button class="sitemap-btn" onclick="toggleSidebar()">&#128423; Карта сайта</button>
+            <div class="lang-switch">
+                <span>KZ</span> | <span class="active">RU</span> | <span>EN</span>
+            </div>
+            <div class="mail-icon-wrap">
+                &#9993;
+                <span class="mail-badge">3</span>
+            </div>
+            <div class="mini-avatar" id="miniAvatar">ST</div>
+        </div>
+    </header>
+
+    <div class="layout-wrapper">
+        <!-- Левая боковая панель -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span>PLATONUS</span>
+                <span style="font-size: 11px; color: #90a4ae; font-weight: 400;">IITU</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="return false;">&#127968; Главная страница</a></li>
+                <li><a href="#" onclick="return false;">&#128100; Личный кабинет</a></li>
+                <li><a href="#" onclick="return false;">&#128197; Расписание занятий</a></li>
+                <li><a href="#" onclick="return false;">&#128214; Учебная аудитория</a></li>
+                <li><a href="#" onclick="return false;">&#128203; Журнал оценок</a></li>
+                <li class="active"><a href="#" onclick="return false;">&#9997; Тестирование</a></li>
+                <li><a href="#" onclick="return false;">&#128196; Транскрипт</a></li>
+                <li><a href="#" onclick="return false;">&#128172; Сообщения</a></li>
+            </ul>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Итоги -->
+                <div class="result-banner" id="resultBanner">
+                    <div>
+                        <strong id="scoreText" style="font-size: 15px;">Результат: 0 из 0</strong>
+                        <p style="font-size: 12.5px; color: #555; margin-top: 3px;">Выбирайте номера вопросов снизу, чтобы проверить свои ответы.</p>
+                    </div>
+                    <button class="restart-btn" onclick="restartTest()">Пройти заново</button>
+                </div>
+
+                <!-- Карточка дисциплины и таймера -->
+                <div class="card">
+                    <div class="student-card-top">
+                        <span id="studentFullName">Студент IITU</span>
+                        <span style="color: #888; cursor: pointer;" onclick="toggleStudentBody()">&#8963;</span>
+                    </div>
+                    <div class="student-card-body" id="studentCardBody">
+                        <div class="student-left">
+                            <div class="student-avatar" id="bigAvatar">ST</div>
+                            <div class="subject-info">
+                                <p>&#128218; Дисциплина: <span id="subjectName">Физика</span></p>
+                                <p>&#128337; Время тестирования: <span id="totalTimeText">40 мин.</span></p>
+                                <p>&#9776; Вид контроля: <span id="controlType">Текущая оценка</span></p>
+                            </div>
+                        </div>
+                        <div class="timer-box">
+                            <div class="timer-label">До завершения<br>осталось</div>
+                            <div class="timer-value" id="timerDisplay">40:00</div>
+                            <div class="progress-text" id="progressText">Вы ответили на 0 из 0</div>
+                            <button class="show-all-btn" onclick="toggleAllQuestions()">Показать все вопросы</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель обзора всех вопросов (скрыта по умолчанию) -->
+                <div class="card all-questions-panel" id="allQuestionsPanel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong style="font-size:14px;">Список всех вопросов</strong>
+                        <button class="finish-btn" style="padding:4px 10px;" onclick="toggleAllQuestions()">Закрыть</button>
+                    </div>
+                    <div id="allQuestionsList"></div>
+                </div>
+
+                <!-- Карточка текущего вопроса -->
+                <div class="card question-card">
+                    <div class="question-header">
+                        <div class="q-nav-arrows">
+                            <button class="arrow-btn" onclick="prevQuestion()">&#8249;</button>
+                            <select class="q-select" id="questionSelect" onchange="jumpToQuestion(this.value)"></select>
+                            <button class="arrow-btn" onclick="nextQuestion()">&#8250;</button>
+                        </div>
+                        <button class="star-btn" id="starBtn" onclick="toggleFlag()" title="Отметить вопрос">&#9733;</button>
+                    </div>
+
+                    <div class="question-text" id="questionText">Загрузка...</div>
+
+                    <div class="options-list" id="optionsContainer"></div>
+
+                    <div class="bottom-controls">
+                        <div class="question-grid" id="questionGrid"></div>
+                        <button class="finish-btn" id="finishBtn" onclick="finishTest()">Завершить</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="platonus-footer">
+                &copy; Platonus v5.28.1 build# 54 | 2006-2026 Platonus
+            </footer>
+        </main>
+    </div>
+
+<script>
+    // ==========================================
+    // НАСТРОЙКИ И БАЗА ВОПРОСОВ (СТАТИСТИКА 1–50)
+    // ==========================================
+    const TEST_CONFIG = {
+        studentName: "Студент IITU",
+        initials: "ST",
+        subject: "Probability Theory and Mathematical Statistics",
+        controlType: "Текущая оценка",
+        timeMinutes: 60
+    };
+
+    const questions = [
+        // --- Тема 1: Основы статистики и классическая вероятность ---
+        {
+            q: "1. A subset of individuals or items selected from a larger target group for statistical analysis is known as:",
+            options: ["a sample", "a population", "a parameter", "a census", "a constant"],
+            correct: 0
+        },
+        {
+            q: "2. A numerical characteristic calculated solely from sample observations is called:",
+            options: ["a parameter", "a statistic", "a frame", "a population", "a hypothesis"],
+            correct: 1
+        },
+        {
+            q: "3. Which of the following represents a continuous quantitative variable?",
+            options: ["Number of students in a lecture hall", "Marital status of an employee", "Body style of a vehicle", "Exact time required to run 100 meters", "Number of bank cards in a wallet"],
+            correct: 3
+        },
+        {
+            q: "4. Using data obtained from a random poll of 400 voters to estimate the election outcome for the entire city is an example of:",
+            options: ["descriptive statistics", "data cleaning", "inferential statistics", "experimental design", "census enumeration"],
+            correct: 2
+        },
+        {
+            q: "5. What is the probability of an event that is guaranteed to occur in a single trial?",
+            options: ["0", "0.5", "1", "1/2", "1/3"],
+            correct: 2
+        },
+        {
+            q: "6. If event A and event B are complementary and P(A) = 1/6, what is P(B)?",
+            options: ["1/6", "2/3", "1/4", "5/6", "1"],
+            correct: 3
+        },
+        {
+            q: "7. Which condition must hold for any random event A?",
+            options: ["P(A) > 1", "P(A) < 0", "0 ≤ P(A) ≤ 1", "P(A) = 0.5", "P(A) + P(Ā) = 0"],
+            correct: 2
+        },
+        {
+            q: "8. Two fair six-sided dice are rolled simultaneously. What is the probability that the sum of the numbers rolled is at most 3?",
+            options: ["1/36", "1/18", "1/12", "1/9", "1/6"],
+            correct: 2
+        },
+        {
+            q: "9. An urn contains 10 white, 15 black, 20 blue, and 25 red balls. One ball is drawn at random. What is the probability that it is either white or black?",
+            options: ["1/7", "1/70", "5/14", "9/14", "3/98"],
+            correct: 2
+        },
+        {
+            q: "10. How many distinct three-person committees can be selected from a group of 10 candidates?",
+            options: ["720", "360", "240", "180", "120"],
+            correct: 4
+        },
+        {
+            q: "11. Five volumes of an encyclopedia are placed randomly on a shelf. What is the probability that they stand in exact order 1, 2, 3, 4, 5 from left to right?",
+            options: ["1/5", "1/25", "1/24", "1/120", "1/720"],
+            correct: 3
+        },
+        {
+            q: "12. Out of 25 exam questions, a student has prepared 20. What is the probability that the student knows the answers to all 3 randomly drawn questions?",
+            options: ["20/25", "19/30", "57/115", "1/20", "1/25"],
+            correct: 2
+        },
+        {
+            q: "13. Two independent shooters fire once at a target. Their hit probabilities are 0.7 and 0.8, respectively. What is the probability that at least one shooter hits the target?",
+            options: ["0.56", "0.38", "0.94", "0.06", "0.96"],
+            correct: 2
+        },
+        {
+            q: "14. For two independent events A and B, which formula correctly gives the probability of their joint occurrence P(AB)?",
+            options: ["P(A) + P(B)", "P(A) · P(B)", "P(A) / P(B)", "P(A) - P(B)", "P(A) + P(B) - 1"],
+            correct: 1
+        },
+        {
+            q: "15. A shipment consists of items from three factories: 40% from Factory I, 30% from Factory II, and 30% from Factory III. The proportions of top-grade items are 80%, 90%, and 90%, respectively. What is the probability that a randomly selected item is top-grade?",
+            options: ["0.64", "0.45", "0.38", "0.86", "0.256"],
+            correct: 3
+        },
+
+        // --- Тема 2: Описательная статистика и вариационные ряды ---
+        {
+            q: "16. In a box-and-whisker plot, the central vertical line inside the box represents:",
+            options: ["the arithmetic mean", "the median", "the mode", "the range", "the standard deviation"],
+            correct: 1
+        },
+        {
+            q: "17. If every observation in a dataset has the exact same numerical value, what is the standard deviation?",
+            options: ["1", "-1", "0", "Equal to the mean", "Undefined"],
+            correct: 2
+        },
+        {
+            q: "18. For the dataset {2, 2, 2, 4, 6, 7, 8, 9, 10}, what is the median?",
+            options: ["2", "4", "6", "7", "10"],
+            correct: 2
+        },
+        {
+            q: "19. Find the mode of the sample {25, 25, 30, 42, 42, 42, 42, 57}:",
+            options: ["25", "30", "42", "57", "38.1"],
+            correct: 2
+        },
+        {
+            q: "20. In a left-skewed (negatively skewed) distribution, how do the mean and median compare?",
+            options: ["The mean is greater than the median", "The mean is less than the median", "The mean equals the median", "The median equals zero", "They cannot be compared"],
+            correct: 1
+        },
+        {
+            q: "21. If every value in a sample is increased by 15, how does the sample arithmetic mean change?",
+            options: ["Decreases by 15", "Increases by 15", "Multiplies by 15", "Divides by 15", "Remains unchanged"],
+            correct: 1
+        },
+        {
+            q: "22. If every value in a sample is multiplied by 6, how does the sample variance change?",
+            options: ["Increases by 6", "Multiplies by 6", "Multiplies by 36", "Divides by 6", "Remains unchanged"],
+            correct: 2
+        },
+        {
+            q: "23. Given the frequency table: X = {-2, 1, 4} with frequencies n = {4, 16, 5}, compute the sample mean x̄:",
+            options: ["1", "1.12", "0.12", "2", "1.5"],
+            correct: 1
+        },
+        {
+            q: "24. Given a sample of size n = 41 with biased sample variance s² = 3, compute the unbiased (corrected) sample variance s̃²:",
+            options: ["3.5", "3.15", "2.75", "3.075", "2.5"],
+            correct: 3
+        },
+        {
+            q: "25. Which statistic divides an ordered dataset into two equal halves?",
+            options: ["Mode", "Median", "Arithmetic mean", "Variance", "Coefficient of variation"],
+            correct: 1
+        },
+
+        // --- Тема 3: Случайные величины и распределения вероятностей ---
+        {
+            q: "26. What is the sum of probabilities of all possible outcomes in any discrete probability distribution?",
+            options: ["0", "0.5", "1", "Equal to the mean", "Infinite"],
+            correct: 2
+        },
+        {
+            q: "27. Which of the following statements about a binomial random variable is NOT true?",
+            options: ["The probability of success p remains constant across trials", "Each trial is independent of the others", "Each trial results in either success or failure", "The random variable of interest is continuous", "The number of trials n is fixed in advance"],
+            correct: 3
+        },
+        {
+            q: "28. Whenever the probability of success p = 0.5, the binomial distribution is:",
+            options: ["always symmetric", "symmetric only when n > 100", "always right-skewed", "always left-skewed", "uniform"],
+            correct: 0
+        },
+        {
+            q: "29. A discrete random variable X takes values {-2, -1, 0, 1} with equal probabilities 1/4 each. Find its expected value M(X):",
+            options: ["1/2", "1/4", "-1/2", "0", "1/8"],
+            correct: 2
+        },
+        {
+            q: "30. Given M(X) = 2, what is M(2X)?",
+            options: ["8", "2", "4", "0", "0.5"],
+            correct: 2
+        },
+        {
+            q: "31. Given D(X) = 2, what is D(3X - 1)?",
+            options: ["5", "6", "8", "18", "17"],
+            correct: 3
+        },
+        {
+            q: "32. For independent random variables X and Y with D(X) = 2 and D(Y) = 3, compute D(3X - 4Y):",
+            options: ["-6", "18", "66", "-30", "12"],
+            correct: 2
+        },
+        {
+            q: "33. If a random variable X follows a Poisson distribution with parameter λ, what is its expected value M(X)?",
+            options: ["λ", "nλ", "1/λ", "λ(1 - λ)", "λ²"],
+            correct: 0
+        },
+        {
+            q: "34. For a continuous random variable with probability density function f(x), what is the value of the integral of f(x) from -∞ to +∞?",
+            options: ["0", "0.5", "1", "∞", "-1"],
+            correct: 2
+        },
+        {
+            q: "35. If X is uniformly distributed on the interval (0, 1), what is its expected value M(X)?",
+            options: ["1", "0", "1/2", "1/3", "2"],
+            correct: 2
+        },
+        {
+            q: "36. A normal random variable X has probability density f(x) = (1 / (3√(2π))) · exp(-(x + 3)² / 18). Find M(X) and D(X):",
+            options: ["M(X) = -3, D(X) = 3", "M(X) = 3, D(X) = 3", "M(X) = -3, D(X) = 9", "M(X) = 0, D(X) = 1", "M(X) = 3, D(X) = 9"],
+            correct: 2
+        },
+        {
+            q: "37. For a normal distribution, approximately what percentage of values fall within three standard deviations of the mean?",
+            options: ["68.3%", "90.0%", "95.4%", "99.7%", "50.0%"],
+            correct: 3
+        },
+
+        // --- Тема 4: Доверительные интервалы и оценки параметров ---
+        {
+            q: "38. An estimator θ̃ of parameter θ is called unbiased if:",
+            options: ["M(θ̃) = 0", "M(θ̃) = θ", "M(θ̃) ≠ θ", "M(θ̃) = 1", "D(θ̃) = 0"],
+            correct: 1
+        },
+        {
+            q: "39. If the sample size n is increased by a factor of 9 (with all else constant), how does the width of the confidence interval for the mean change?",
+            options: ["Decreases by a factor of 3", "Increases by a factor of 3", "Decreases by a factor of 9", "Increases by a factor of 9", "Remains unchanged"],
+            correct: 0
+        },
+        {
+            q: "40. A normal variable has known σ = 5, sample size n = 25, and sample mean x̄ = 14. Construct the 95% confidence interval for the population mean (z = 1.96):",
+            options: ["0 ≤ a ≤ 1", "12.04 ≤ a ≤ 15.96", "11.30 ≤ a ≤ 12.30", "7.63 ≤ a ≤ 12.77", "15.25 ≤ a ≤ 16.70"],
+            correct: 1
+        },
+
+        // --- Тема 5: Проверка гипотез и двухвыборочные критерии ---
+        {
+            q: "41. A Type I error occurs when a researcher:",
+            options: ["rejects a true null hypothesis", "fails to reject a true null hypothesis", "rejects a false null hypothesis", "fails to reject a false null hypothesis", "increases the sample size"],
+            correct: 0
+        },
+        {
+            q: "42. A Type II error occurs when a researcher:",
+            options: ["rejects a true null hypothesis", "fails to reject a true null hypothesis", "rejects a false null hypothesis", "fails to reject a false null hypothesis", "sets α = 0.05"],
+            correct: 3
+        },
+        {
+            q: "43. If the p-value in a two-tailed hypothesis test is smaller than the chosen significance level α, what is the correct decision?",
+            options: ["Do not reject the null hypothesis", "Reject the null hypothesis", "Accept the alternative hypothesis with 100% certainty", "Switch to a one-tailed test", "No conclusion can be drawn"],
+            correct: 1
+        },
+        {
+            q: "44. To evaluate the effect of sleep on test scores, a researcher measures the same 100 students twice: once after 4 hours of sleep and once after 8 hours. Which test is most appropriate?",
+            options: ["Z-test for two proportions", "Pooled-variance t-test", "Paired t-test", "Chi-square test of independence", "One-way ANOVA"],
+            correct: 2
+        },
+        {
+            q: "45. Which assumption is required for the pooled-variance t-test comparing two independent samples?",
+            options: ["Sample sizes must be strictly equal", "Sample medians must be equal", "Population variances in both groups are equal", "The data must be categorical", "The p-value must exceed 0.05"],
+            correct: 2
+        },
+
+        // --- Тема 6: Корреляционный и регрессионный анализ ---
+        {
+            q: "46. In a simple linear regression equation Ŷ = b₀ + b₁X, what does the slope b₁ represent?",
+            options: ["The predicted value of Y when X = 0", "The estimated change in Y per one-unit increase in X", "The proportion of explained variation", "The residual error", "The sample size"],
+            correct: 1
+        },
+        {
+            q: "47. What does the coefficient of determination r² measure?",
+            options: ["The slope of the regression line", "The proportion of total variation in Y explained by X", "The Y-intercept when X = 0", "The standard error of the slope", "The difference between observed and predicted values"],
+            correct: 1
+        },
+        {
+            q: "48. In regression analysis, a residual is defined as:",
+            options: ["the difference between the observed Y value and the sample mean Ȳ", "the difference between the observed Y value and the predicted Ŷ value", "the square root of the slope", "the ratio of SST to SSR", "the predicted value of Y when X = 0"],
+            correct: 1
+        },
+        {
+            q: "49. If the correlation coefficient r = -1.00, what can be concluded about the data points?",
+            options: ["There is no linear relationship between X and Y", "All data points lie exactly on a straight line with a negative slope", "All data points lie exactly on a straight line with a positive slope", "All data points lie on a horizontal line with zero slope", "The variance of Y is zero"],
+            correct: 1
+        },
+        {
+            q: "50. In a simple linear regression model, how are the signs of the correlation coefficient r and the slope b₁ related?",
+            options: ["They may have opposite signs", "They must always have the same sign", "They must always have opposite signs", "They are always numerically equal", "The slope is always positive regardless of r"],
+            correct: 1
+        }
+        {
+            q: "51. A coin is tossed 6 times. What is the probability of obtaining 'heads' in exactly 2 tosses?",
+            options: ["3/32", "15/64", "17/64", "57/64", "21/32"],
+            correct: 1
+        },
+        {
+            q: "52. A factory produces items where 80% are standard quality. If 5 items are inspected independently, what is the probability that exactly 3 of them are standard quality?",
+            options: ["0.496", "0.008", "0.7952", "0.2048", "0.512"],
+            correct: 3
+        },
+        {
+            q: "53. The number of power outages per year at a substation follows a Poisson distribution with mean λ = 4. What is the probability of 0 outages in a year (e⁻⁴ ≈ 0.0183)?",
+            options: ["0.0183", "0.0733", "0.1465", "0.1954", "0.2500"],
+            correct: 0
+        },
+        {
+            q: "54. In a random sample of 100 parts, 5 are found to be defective. What is the relative frequency of defective parts?",
+            options: ["0.5", "0.01", "0.05", "0.1", "0.2"],
+            correct: 2
+        },
+        {
+            q: "55. A shooter fires 20 shots at a target and hits it 12 times. What is the relative frequency of a hit?",
+            options: ["1/2", "3/5", "3/4", "2/5", "1/5"],
+            correct: 1
+        },
+        {
+            q: "56. Which formula expresses the law of total probability for an event A across a complete partition of hypotheses B₁, B₂, ..., Bₙ?",
+            options: ["P(A) = Σ P(Bᵢ) · P(A | Bᵢ)", "P(A) = Σ P(A) · P(Bᵢ | A)", "P(A) = P(B₁) + P(B₂) + ... + P(Bₙ)", "P(A) = Π P(Bᵢ)", "P(A) = 1 - Σ P(Bᵢ)"],
+            correct: 0
+        },
+        {
+            q: "57. Bayes' theorem is used to compute:",
+            options: ["the unconditional mean of a discrete variable", "the posterior probability P(Bᵢ | A) after observing event A", "the sample variance of a normal distribution", "the coefficient of determination r²", "the critical value of a two-tailed test"],
+            correct: 1
+        },
+        {
+            q: "58. Two independent events A and B have probabilities P(A) = 0.3 and P(B) = 0.1. What is the probability that neither event occurs, P(Ā B̄)?",
+            options: ["0.03", "0.27", "0.63", "0.40", "0.10"],
+            correct: 2
+        },
+        {
+            q: "59. If X is a continuous random variable with probability density function f(x), how is the probability P(a < X < b) calculated?",
+            options: ["f(b) - f(a)", "f(b) + f(a)", "Integral of f(x) from a to b", "Integral of f²(x) from a to b", "F(b) + F(a)"],
+            correct: 2
+        },
+        {
+            q: "60. What is the relationship between the cumulative distribution function F(x) and the probability density function f(x) of a continuous random variable?",
+            options: ["f(x) = F²(x)", "f(x) = F''(x)", "f(x) = F'(x) (the derivative of F(x))", "f(x) = 1 / F(x)", "f(x) = 2F(x)"],
+            correct: 2
+        },
+        {
+            q: "61. A cumulative distribution function F(x) of any random variable is always:",
+            options: ["non-increasing", "non-decreasing with limits 0 at -∞ and 1 at +∞", "periodic", "symmetric around zero", "strictly negative for x < 0"],
+            correct: 1
+        },
+        {
+            q: "62. For a constant C, what is its variance D(C)?",
+            options: ["0", "C", "C²", "1", "-1"],
+            correct: 0
+        },
+        {
+            q: "63. If M(X) = -2 and M(Y) = 4, what is the expected value M(2X - 3Y)?",
+            options: ["0", "12", "2", "-16", "-10"],
+            correct: 3
+        },
+        {
+            q: "64. Given the discrete distribution table X = {1, 2, 3} with probabilities p = {0.3, 0.2, 0.5}, what is the expected value M(X)?",
+            options: ["1.8", "2.0", "2.2", "2.5", "3.0"],
+            correct: 2
+        },
+        {
+            q: "65. In a normal distribution with mean μ = 0 and variance σ² = 1, what are the mode and median?",
+            options: ["Mode = 1, Median = 0", "Mode = 0, Median = 0", "Mode = 0.5, Median = 0.5", "Mode = -1, Median = 1", "Mode = e, Median = 0"],
+            correct: 1
+        },
+        {
+            q: "66. A normal distribution has mean μ = 73 and standard deviation σ = 8. Approximately what proportion of exam scores lie within one standard deviation of the mean (between 65 and 81)?",
+            options: ["About 68%", "About 95%", "About 99.7%", "About 25%", "About 50%"],
+            correct: 0
+        },
+        {
+            q: "67. For the standard normal variable Z, how does P(Z < -1.0) compare to P(Z > +1.0)?",
+            options: ["P(Z < -1.0) is less than P(Z > +1.0)", "P(Z < -1.0) is the same as P(Z > +1.0)", "P(Z < -1.0) is greater than P(Z > +1.0)", "Their sum equals 1", "Both equal 0.5"],
+            correct: 1
+        },
+        {
+            q: "68. In a normal probability plot, if the observed sample values come from a normal distribution, the plotted points will approximately follow:",
+            options: ["a parabola opening upward", "a straight line", "a horizontal line at zero", "a step function", "an exponential curve"],
+            correct: 1
+        },
+        {
+            q: "69. Which of the following is a valid statement for a null hypothesis H₀?",
+            options: ["The population mean is equal to 100 (H₀: μ = 100)", "The sample mean is equal to 50", "The population mean is strictly greater than 100", "The p-value is equal to 0.05", "The sample size equals 30"],
+            correct: 0
+        },
+        {
+            q: "70. Which of the following is NOT an appropriate alternative hypothesis H₁ when testing for a difference between two population means?",
+            options: ["μ₁ - μ₂ ≠ 0", "μ₁ - μ₂ < 0", "μ₁ - μ₂ > 0", "μ₁ - μ₂ = 0", "μ₁ ≠ μ₂"],
+            correct: 3
+        },
+        {
+            q: "71. A hypothesis test uses a significance level α = 0.01. What does this mean if the null hypothesis is actually true?",
+            options: ["You fail to reject H₀ 1% of the time", "You reject H₀ 1% of the time", "H₀ is false 1% of the time", "The Type II error probability is 0.01", "The p-value must be 0.01"],
+            correct: 1
+        },
+        {
+            q: "72. Which statement about the significance level α is NOT true?",
+            options: ["A larger α makes it more likely to reject H₀", "α is the maximum risk of committing a Type I error", "α is also called the level of significance", "α is another name for a Type II error", "α is chosen before analyzing the sample data"],
+            correct: 3
+        },
+        {
+            q: "73. If you reject a false null hypothesis, what error have you committed?",
+            options: ["Type I error", "Type II error", "No error (correct decision)", "Both Type I and Type II errors", "Sampling frame error"],
+            correct: 2
+        },
+        {
+            q: "74. For a fixed significance level α, what happens to the statistical power of a hypothesis test if the sample size n is increased?",
+            options: ["Power increases", "Power decreases", "Power stays exactly the same", "Power becomes equal to α", "Power drops to zero"],
+            correct: 0
+        },
+        {
+            q: "75. How does a smaller p-value affect the conclusion in a hypothesis test?",
+            options: ["It makes it harder to reject H₀", "It makes it more likely to reject H₀", "It forces H₀ to be accepted", "It increases the sample mean", "It has no effect on the test decision"],
+            correct: 1
+        },
+        {
+            q: "76. In testing for a difference between the means of two related (paired) populations, what is the standard null hypothesis?",
+            options: ["H₀: μ_D = 0", "H₀: μ_D < 0", "H₀: μ_D > 0", "H₀: s_D = 0", "H₀: n₁ = n₂"],
+            correct: 0
+        },
+        {
+            q: "77. A professor compares exam scores of a morning class and an afternoon class of different students. Which procedure is appropriate?",
+            options: ["Paired t-test", "Independent two-sample t-test", "McNemar's test", "One-sample Z-test", "Linear regression"],
+            correct: 1
+        },
+        {
+            q: "78. In testing a hypothesis about two proportions, the p-value is 0.043. Should H₀ be rejected at significance level α = 0.05?",
+            options: ["Yes, because 0.043 < 0.05", "No, because 0.043 < 0.05", "Yes, because 0.043 > 0.05", "No, only if n > 100", "Cannot be determined"],
+            correct: 0
+        },
+        {
+            q: "79. In testing a hypothesis about two proportions, the p-value is 0.034. Should H₀ be rejected at significance level α = 0.01?",
+            options: ["Yes, because 0.034 > 0.01", "No, because 0.034 > 0.01", "Yes, because p-value is always significant", "No, because 0.034 < 0.01", "Only in a one-tailed test"],
+            correct: 1
+        },
+        {
+            q: "80. When taking repeated measurements before and after a treatment on the same individuals, which test should be used?",
+            options: ["Paired t-test", "Pooled-variance t-test for independent groups", "Chi-square goodness-of-fit test", "F-test for two variances", "Sign test only for proportions"],
+            correct: 0
+        },
+        {
+            q: "81. If the normality assumption for a parametric two-sample comparison is violated, which nonparametric alternative is commonly used?",
+            options: ["Wilcoxon rank sum test (Mann-Whitney U test)", "Paired t-test", "Pooled t-test", "Z-test for means", "ANOVA F-test"],
+            correct: 0
+        },
+        {
+            q: "82. In the simple linear regression equation Ŷ = b₀ + b₁X, what does the Y-intercept b₀ represent?",
+            options: ["The predicted value of Y when X = 0", "The slope of the regression line", "The change in Y per unit change in X", "The residual standard error", "The correlation coefficient"],
+            correct: 0
+        },
+        {
+            q: "83. In regression analysis, what does the standard error of the estimate measure?",
+            options: ["Total variation of X", "Typical variation of actual Y values around the regression line", "The slope b₁", "The sample size n", "The Y-intercept b₀"],
+            correct: 1
+        },
+        {
+            q: "84. Which statement about the sum of squares in regression (SST, SSR, SSE) is true?",
+            options: ["SSR can never exceed SST", "SSR is always greater than SST", "SSE is always negative", "SST equals SSR minus SSE", "r² can exceed 1"],
+            correct: 0
+        },
+        {
+            q: "85. By definition, the coefficient of determination r² equals:",
+            options: ["SSR / SST", "SSE / SST", "SST / SSR", "b₁ / b₀", "1 - r"],
+            correct: 0
+        },
+        {
+            q: "86. If the coefficient of determination r² = 1.00 in a linear regression model, what does this imply?",
+            options: ["The Y-intercept b₀ must equal 0", "The error sum of squares SSE equals 0", "The regression sum of squares SSR equals 0", "The slope b₁ must equal 0", "X and Y are uncorrelated"],
+            correct: 1
+        },
+        {
+            q: "87. If the linear correlation coefficient r = -0.30 between X and Y, what can be said about the slope b₁?",
+            options: ["There is no correlation", "The slope b₁ is negative", "The slope b₁ is positive", "The variance of X is negative", "r² equals -0.30"],
+            correct: 1
+        },
+        {
+            q: "88. Which statistic measures the strength of the linear relationship and proportion of explained variation in a regression model?",
+            options: ["Predicted value Ŷ", "Coefficient of determination r²", "Y-intercept b₀", "Sample mean X̄", "Number of residuals"],
+            correct: 1
+        },
+        {
+            q: "89. Which assumption applies to the residuals (errors around the regression line) in standard linear regression?",
+            options: ["Residuals are normally distributed with constant variance", "All residuals must be positive", "Residual variance grows infinitely as X increases", "Each residual must equal zero", "Residuals follow a uniform distribution on [0, 1]"],
+            correct: 0
+        },
+        {
+            q: "90. If a residual plot shows a clear curved or systematic pattern rather than random scatter around zero, this suggests:",
+            options: ["a linear model may not be the best fit for the data", "r² must equal 1", "the sample size is too large", "the slope is undefined", "all observations are identical"],
+            correct: 0
+        },
+        {
+            q: "91. If X values in a regression dataset range from 100 to 300, making a prediction at X = 400 is an example of extrapolation and should be done with caution because:",
+            options: ["the linear relationship may not hold outside the observed X range", "X cannot exceed 300 mathematically", "Ŷ becomes negative at X = 400", "the correlation coefficient changes sign", "b₁ becomes zero"],
+            correct: 0
+        },
+        {
+            q: "92. If the p-value for a t-test of the regression slope is 0.021, is the slope statistically significant at the α = 0.01 level?",
+            options: ["Yes, because 0.021 < 0.01", "No, because 0.021 > 0.01", "Yes, for any significance level", "No, because a slope cannot be tested", "Only if r = 1"],
+            correct: 1
+        },
+        {
+            q: "93. In a simple linear regression model, if the slope b₁ is positive, what is the sign of the correlation coefficient r?",
+            options: ["Positive", "Negative", "Zero", "Undefined", "Depends on b₀"],
+            correct: 0
+        },
+        {
+            q: "94. A confidence interval for a population mean is given by x̄ ± z · (σ / √n). If the sample size increases from n = 16 to n = 64, the margin of error:",
+            options: ["is halved (divided by 2)", "is doubled (multiplied by 2)", "is divided by 4", "is multiplied by 4", "stays unchanged"],
+            correct: 0
+        },
+        {
+            q: "95. For a normal distribution with mean μ = 10.2, known σ = 4, sample size n = 16, and z = 2.57 for a 99% confidence level, what is the margin of error z · (σ / √n)?",
+            options: ["2.57", "1.00", "5.14", "0.6425", "4.00"],
+            correct: 0
+        },
+        {
+            q: "96. In a sample with values {1, 3, 6, 16} and frequencies {4, 10, 5, 1} (total n = 20), what is the sample arithmetic mean x̄?",
+            options: ["3.0", "4.0", "4.5", "5.0", "6.0"],
+            correct: 2
+        },
+        {
+            q: "97. For the sample {1, 3, 6, 16} with frequencies {4, 10, 5, 1}, what is the mode?",
+            options: ["1", "3", "6", "16", "10"],
+            correct: 1
+        },
+        {
+            q: "98. Given the discrete distribution table X = {-5, 0, 5} with probabilities p = {0.2, 0.6, 0.2}, what is the expected value M(X)?",
+            options: ["-5", "0", "1", "2.5", "5"],
+            correct: 1
+        },
+        {
+            q: "99. In an urn with 4 white and 6 black balls, two balls are drawn without replacement. What is the probability that both balls are black?",
+            options: ["9/25", "1/3", "4/25", "2/15", "6/15"],
+            correct: 1
+        },
+        {
+            q: "100. Two fair six-sided dice are rolled. What is the probability that both dice show the exact same number?",
+            options: ["1/36", "1/12", "1/6", "1/3", "1/2"],
+            correct: 2
+        }
+        {
+            q: "101. A single card is drawn at random from a standard 52-card deck. What is the probability that the card is an Ace?",
+            options: ["1/52", "1/13", "1/4", "4/13", "1/26"],
+            correct: 1
+        },
+        {
+            q: "102. A box contains 6 math textbooks and 4 chemistry textbooks. Three books are selected at random without replacement. What is the probability that all three are math textbooks?",
+            options: ["1/30", "1/10", "3/10", "2/5", "3/4"],
+            correct: 1
+        },
+        {
+            q: "103. A box contains 7 components, of which 4 are standard. A technician picks 2 components at random. What is the probability that exactly one of the two is standard?",
+            options: ["1/4", "4/7", "1/7", "1/2", "2/7"],
+            correct: 1
+        },
+        {
+            q: "104. A coin is tossed 14 times. What is the most probable number of times 'heads' appears?",
+            options: ["1/14", "14", "6", "7", "8"],
+            correct: 3
+        },
+        {
+            q: "105. Three independent shooters fire once at a target with hit probabilities 0.75, 0.80, and 0.90. What is the probability that all three hit the target?",
+            options: ["0.54", "0.56", "0.72", "0.65", "0.504"],
+            correct: 0
+        },
+        {
+            q: "106. Using the same three independent shooters (hit probabilities 0.75, 0.80, and 0.90), what is the probability that at least one hits the target?",
+            options: ["0.995", "0.96", "0.95", "0.65", "0.504"],
+            correct: 0
+        },
+        {
+            q: "107. A fair six-sided die is rolled once. What is the probability of getting an even number?",
+            options: ["1/2", "1/3", "1", "0", "1/5"],
+            correct: 0
+        },
+        {
+            q: "108. A fair six-sided die is rolled once. What is the probability of getting an odd number?",
+            options: ["0.5", "0.3", "0.1", "0.2", "0.4"],
+            correct: 0
+        },
+        {
+            q: "109. Three fair six-sided dice are rolled simultaneously. What is the probability that all three show a 6?",
+            options: ["1/2", "1/6", "1/36", "1/216", "1/3"],
+            correct: 3
+        },
+        {
+            q: "110. Three fair six-sided dice are rolled simultaneously. What is the probability that all three show the exact same face value?",
+            options: ["1/36", "1/6", "0.5", "1/216", "1/3"],
+            correct: 0
+        },
+        {
+            q: "111. An urn contains 4 white, 5 red, and 6 black balls. One ball is drawn at random. What is the probability that it is red?",
+            options: ["1/3", "1/6", "0.25", "0.5", "1/5"],
+            correct: 0
+        },
+        {
+            q: "112. An urn contains 3 white, 5 red, and 4 blue balls. One ball is drawn at random. What is the probability that it is black?",
+            options: ["1/3", "0", "0.25", "0.5", "5/12"],
+            correct: 1
+        },
+        {
+            q: "113. How many 4-digit numbers can be formed using the digits {1, 5, 6, 7} if digits may be repeated?",
+            options: ["48", "120", "24", "360", "256"],
+            correct: 4
+        },
+        {
+            q: "114. How many 6-digit numbers without repeated digits can be formed from {1, 2, 3, 4, 5, 6}?",
+            options: ["360", "720", "120", "180", "240"],
+            correct: 1
+        },
+        {
+            q: "115. A coin is tossed 3 times. What is the probability of getting 'heads' at least once?",
+            options: ["1/8", "7/8", "1/4", "3/4", "1/3"],
+            correct: 1
+        },
+        {
+            q: "116. A family has 5 children. Assuming boys and girls are equally likely (p = 0.5), what is the probability that exactly 3 of them are girls?",
+            options: ["1/16", "5/16", "3/5", "3/32", "1/2"],
+            correct: 1
+        },
+        {
+            q: "117. In a batch of 50 items, 5 are painted. If one item is drawn at random, what is the probability that it is painted?",
+            options: ["0.2", "0.1", "0.4", "0.3", "0.5"],
+            correct: 1
+        },
+        {
+            q: "118. A store has two items of Grade 1 and three items of Grade 2. If 2 items are selected at random, what is the probability that both are of Grade 1?",
+            options: ["0.6", "0.5", "0.1", "0.3", "0.4"],
+            correct: 2
+        },
+        {
+            q: "119. Using the same store batch (2 items of Grade 1 and 3 items of Grade 2), if 2 items are selected at random, what is the probability that both are of Grade 2?",
+            options: ["0.6", "0.3", "0.1", "0.5", "0.4"],
+            correct: 1
+        },
+        {
+            q: "120. Using the same store batch (2 items of Grade 1 and 3 items of Grade 2), if 2 items are selected at random, what is the probability that the two items have different grades?",
+            options: ["0.6", "0.3", "0.1", "0.5", "0.4"],
+            correct: 0
+        },
+        {
+            q: "121. A coin is tossed 6 times. What is the probability of getting 'heads' in 1 toss?",
+            options: ["7/64", "15/64", "57/64", "21/32", "3/32"],
+            correct: 4
+        },
+        {
+            q: "122. A coin is tossed 6 times. What is the probability of getting 'heads' in all 6 tosses?",
+            options: ["7/64", "15/64", "1/64", "21/32", "3/32"],
+            correct: 2
+        },
+        {
+            q: "123. A coin is tossed 6 times. What is the probability of getting 'heads' 0 times (no heads)?",
+            options: ["7/64", "15/64", "1/64", "21/32", "3/32"],
+            correct: 2
+        },
+        {
+            q: "124. A factory produces 80% standard items. If 5 items are inspected independently, what is the probability that all 5 are defective (non-standard)?",
+            options: ["0.00032", "0.0064", "0.0512", "0.496", "0.2048"],
+            correct: 0
+        },
+        {
+            q: "125. Two firms operate independently over a year. Firm 1 has bankruptcy probability 0.05 and Firm 2 has 0.10. What is the probability that both firms remain active at year-end?",
+            options: ["0.64", "0.855", "0.45", "0.38", "0.256"],
+            correct: 1
+        },
+        {
+            q: "126. A shooter fires 3 independent shots at a target with hit probability 0.7 each. What is the probability of hitting the target at least once?",
+            options: ["0.973", "0.027", "0.316", "0.36", "0.3"],
+            correct: 0
+        },
+        {
+            q: "127. Given the discrete distribution table X = {6, 3, 1} with probabilities p = {0.2, 0.3, 0.5}, find the expected value M(X):",
+            options: ["3.4", "2.8", "2.6", "2.4", "0.76"],
+            correct: 0
+        },
+        {
+            q: "128. Given the discrete distribution table X = {1, 2, 3} with probabilities p = {0.3, 0.2, 0.5}, find the variance D(X):",
+            options: ["0.76", "2.6", "2.8", "2.4", "3.4"],
+            correct: 0
+        },
+        {
+            q: "129. If the variance of a random variable X is D(X) = 2.25, what is its standard deviation σ(X)?",
+            options: ["0.25", "0.5", "1", "0.75", "1.5"],
+            correct: 4
+        },
+        {
+            q: "130. Given the discrete distribution table X = {2, 3, 5} with probabilities p = {0.1, 0.6, 0.3}, find the variance D(X):",
+            options: ["0.76", "1.05", "2.8", "2.4", "3.5"],
+            correct: 1
+        },
+        {
+            q: "131. Given the discrete distribution table X = {-3, -2, 0, 2, 3} with probabilities p = {0.1, 0.2, 0.4, 0.2, 0.1}, what is P(|X| ≤ 2)?",
+            options: ["0.3", "0.4", "0.2", "0.6", "0.8"],
+            correct: 4
+        },
+        {
+            q: "132. For the same discrete distribution X = {-3, -2, 0, 2, 3} with p = {0.1, 0.2, 0.4, 0.2, 0.1}, what is the expected value M(X)?",
+            options: ["2", "0.1", "0.2", "0", "1"],
+            correct: 3
+        },
+        {
+            q: "133. For the same discrete distribution X = {-3, -2, 0, 2, 3} with p = {0.1, 0.2, 0.4, 0.2, 0.1}, what is the variance D(X)?",
+            options: ["0", "3.4", "1", "0.34", "0.1"],
+            correct: 1
+        },
+        {
+            q: "134. Given the sample frequency table X = {2, 5, 7, 10} with frequencies n = {16, 12, 8, 14} (n_total = 50), compute the sample mean x̄:",
+            options: ["5", "6", "5.76", "4.65", "7.12"],
+            correct: 2
+        },
+        {
+            q: "135. Given the sample frequency table X = {1, 3, 6, 26} with frequencies n = {8, 40, 10, 2} (n_total = 60), compute the sample mean x̄:",
+            options: ["18", "4", "3", "6", "30"],
+            correct: 1
+        },
+        {
+            q: "136. Given the sample frequency table X = {1, 3, 6, 16} with frequencies n = {4, 10, 5, 1}, find the mode:",
+            options: ["20", "10", "16", "3", "4"],
+            correct: 3
+        },
+        {
+            q: "137. Given the sample frequency table X = {1, 2, 3, 4} with frequencies n = {20, 15, 10, 5}, find the sample arithmetic mean x̄:",
+            options: ["1", "16", "2", "3", "9"],
+            correct: 2
+        },
+        {
+            q: "138. Given the sample frequency table X = {1, 2, 3, 4} with frequencies n = {20, 15, 10, 5}, find the mode:",
+            options: ["1", "3", "20", "2.5", "2"],
+            correct: 0
+        },
+        {
+            q: "139. Given the sample frequency table X = {1, 2, 3, 4} with frequencies n = {20, 15, 10, 5}, find the median:",
+            options: ["1", "3", "20", "2", "2.5"],
+            correct: 3
+        },
+        {
+            q: "140. A sample has size n = 100 and biased sample variance s² = 87.48. What is the unbiased (corrected) sample variance s̃²?",
+            options: ["75.4", "86.6", "88.36", "62.5", "90.6"],
+            correct: 2
+        },
+        {
+            q: "141. A sample has size n = 51 and biased sample variance s² = 5. What is the unbiased (corrected) sample variance s̃²?",
+            options: ["5.1", "5.3", "164", "6.8", "3.9"],
+            correct: 0
+        },
+        {
+            q: "142. A sample has size n = 20 and biased sample variance s² = 8.4. What is the unbiased (corrected) sample variance s̃²?",
+            options: ["7.98", "8.84", "8.36", "6.5", "9.2"],
+            correct: 1
+        },
+        {
+            q: "143. A sample has size n = 41 and biased sample variance s² = 4. What is the unbiased (corrected) sample variance s̃²?",
+            options: ["164", "6.8", "5.3", "4.1", "3.9"],
+            correct: 3
+        },
+        {
+            q: "144. Given the sample frequency table X = {2, 5, 7} with frequencies n = {1, 3, 6} (n_total = 10), compute the sample mean x̄:",
+            options: ["5.9", "4", "3", "4.5", "3.5"],
+            correct: 0
+        },
+        {
+            q: "145. Given the sample frequency table X = {2, 4, 5, 6} with frequencies n = {8, 9, 10, 3} (n_total = 30), find the sample variance s²:",
+            options: ["2", "1.8", "4", "5", "120"],
+            correct: 1
+        },
+        {
+            q: "146. A normal random variable X has sample mean x̄ = 4.1, sample size n = 36, known σ = 3, and confidence level γ = 0.95 (z = 1.96). What is the confidence interval for the population mean?",
+            options: ["(4.2, 9.3)", "(12.2, 15.9)", "(3.25, 6.7)", "(2.6, 6.4)", "(3.12, 5.08)"],
+            correct: 4
+        },
+        {
+            q: "147. Given the frequency table X = {1, 4, 8} with frequencies n = {5, 3, 2} (n_total = 10), compute the sample mean x̄:",
+            options: ["3.3", "4", "0.5", "0.59", "0.9"],
+            correct: 0
+        },
+        {
+            q: "148. Given the frequency table X = {1, 4, 8} with frequencies n = {5, 3, 2} (n_total = 10), compute the sample variance s²:",
+            options: ["3.3", "4", "0.5", "0.59", "7.21"],
+            correct: 4
+        },
+        {
+            q: "149. Which of the following is NOT an appropriate null hypothesis?",
+            options: ["Population mean μ = 100", "Difference between two population means equals 0", "Sample mean x̄ = 50 (hypothesizing a fixed sample value instead of a population parameter)", "Population proportion p = 0.5", "Difference between paired means μ_D = 0"],
+            correct: 2
+        },
+        {
+            q: "150. When comparing two independent samples, which test assumes that both populations are approximately normally distributed with equal variances?",
+            options: ["Pooled-variance t-test", "Paired t-test", "One-sample Z-test", "Chi-square test for a single variance", "Sign test"],
+            correct: 0
+        }
+        {
+            q: "151. In a normal distribution with mean μ = 18.71, known σ = 5, sample size n = 25, and z = 1.96 for a 95% confidence level, what is the margin of error z · (σ / √n)?",
+            options: ["1.96", "0.98", "3.92", "5.00", "0.392"],
+            correct: 0
+        },
+        {
+            q: "152. If the sample size n is increased by a factor of 16 (with all else held constant), how does the width of a confidence interval for the mean change?",
+            options: ["Decreases by a factor of 16", "Increases by a factor of 16", "Decreases by a factor of 4", "Increases by a factor of 4", "Remains unchanged"],
+            correct: 2
+        },
+        {
+            q: "153. If the sample size n is decreased by a factor of 9 (with all else held constant), how does the width of a confidence interval for the mean change?",
+            options: ["Decreases by a factor of 3", "Increases by a factor of 3", "Decreases by a factor of 9", "Increases by a factor of 9", "Remains unchanged"],
+            correct: 1
+        },
+        {
+            q: "154. If the sample size n is decreased by a factor of 16 (with all else held constant), how does the width of a confidence interval for the mean change?",
+            options: ["Decreases by a factor of 16", "Increases by a factor of 16", "Decreases by a factor of 4", "Increases by a factor of 4", "Remains unchanged"],
+            correct: 3
+        },
+        {
+            q: "155. What is the largest possible number of successes in a binomial experiment with n trials?",
+            options: ["0", "1", "n", "Infinite", "n - 1"],
+            correct: 2
+        },
+        {
+            q: "156. What is the smallest possible number of successes in a binomial experiment with n trials?",
+            options: ["0", "1", "n", "Infinite", "-1"],
+            correct: 0
+        },
+        {
+            q: "157. A consulting firm randomly and independently samples 50 insurance claims to estimate the proportion of false claims (industry rate 6%). Which distribution models the number of false claims in the sample?",
+            options: ["Binomial distribution", "Poisson distribution", "Normal distribution", "Uniform distribution", "Exponential distribution"],
+            correct: 0
+        },
+        {
+            q: "158. A dealership reviews 20 new cars where each car has a 0.035 probability of needing a warranty repair in the first 30 days independently. Which distribution models the number of cars needing repair out of 20?",
+            options: ["Binomial distribution", "Poisson distribution", "Normal distribution", "Hypergeometric distribution", "Standard normal distribution"],
+            correct: 0
+        },
+        {
+            q: "159. Which of the following statements about a normal distribution is NOT true?",
+            options: ["Theoretically, the mean, median, and mode are equal", "About two-thirds of observations fall within one standard deviation of the mean", "It is a discrete probability distribution", "It is completely determined by its mean μ and standard deviation σ", "It is symmetric around its mean"],
+            correct: 2
+        },
+        {
+            q: "160. How is a normal distribution described in terms of symmetry?",
+            options: ["Right-skewed", "Left-skewed", "Symmetric", "Bimodal", "Uniform"],
+            correct: 2
+        },
+        {
+            q: "161. Another name for the expected value M(X) of a probability distribution is:",
+            options: ["the variance", "the mean of the probability distribution", "the standard deviation", "the mode", "the median"],
+            correct: 1
+        },
+        {
+            q: "162. Which of the following is an appropriate alternative hypothesis H₁ when testing whether the population mean differs from 100?",
+            options: ["H₁: μ = 100", "H₁: x̄ = 50", "H₁: μ ≠ 100", "H₁: s = 10", "H₁: n = 100"],
+            correct: 2
+        },
+        {
+            q: "163. For a fixed significance level α, what happens to the probability of committing a Type I error if the sample size n is increased?",
+            options: ["It increases", "It decreases", "It remains unchanged at α", "It becomes equal to 1", "It becomes equal to 0"],
+            correct: 2
+        },
+        {
+            q: "164. Which statement about the null hypothesis H₀ and alternative hypothesis H₁ is true?",
+            options: ["The null hypothesis statement always contains an equality sign (=, ≤, or ≥)", "The alternative hypothesis statement always contains an equality sign", "A larger p-value makes it more likely to reject H₀", "A Type I error is failing to reject a false H₀", "α and β always sum to 1"],
+            correct: 0
+        },
+        {
+            q: "165. A researcher tests whether grades in a morning class and an afternoon class are the same using two separate groups of students. Which test should be used?",
+            options: ["Paired t-test", "Independent two-sample t-test", "One-sample t-test", "Chi-square test for goodness of fit", "Simple linear regression"],
+            correct: 1
+        },
+        {
+            q: "166. Must the two independent samples have the exact same sample size (n₁ = n₂) in order to perform a two-sample t-test for the difference between two means?",
+            options: ["Yes, sample sizes must always be equal", "No, sample sizes do not have to be equal", "Yes, only when σ is known", "No, only when n < 10", "Yes, for any two-sample test"],
+            correct: 1
+        },
+        {
+            q: "167. In testing a hypothesis about two proportions, the Z test statistic is 2.04 and the two-tailed p-value is 0.0207. Should H₀ be rejected at significance level α = 0.01?",
+            options: ["Yes, because 0.0207 < 0.01", "No, because 0.0207 > 0.01", "Yes, because |Z| > 0", "No, because a two-tailed test cannot use Z", "Yes, at any α level"],
+            correct: 1
+        },
+        {
+            q: "168. Which chart is appropriate for visually checking whether sample data approximately follow a normal distribution?",
+            options: ["Pie chart", "Normal probability plot (or histogram)", "Bar chart of categories", "Pareto chart of defects", "Scatter plot of two unrelated variables"],
+            correct: 1
+        },
+        {
+            q: "169. Which of the following assumptions is made when performing a regression analysis with two numerical variables X and Y?",
+            options: ["The variation (error variance) around the regression line is constant across X values", "X and Y must have equal means", "X and Y must be independent", "All residuals must be equal to zero", "r must be greater than 0.8"],
+            correct: 0
+        },
+        {
+            q: "170. Which of the following statements about the distribution of residuals around a linear regression line is correct?",
+            options: ["Residuals are assumed to be normally distributed with mean 0 and constant variance", "All residuals must be positive", "Residual variance increases linearly with X", "Each residual equals the previous residual", "Residuals must sum to n"],
+            correct: 0
+        },
+        {
+            q: "171. If the linear correlation coefficient is r = -1, what does this indicate about the relationship between X and Y?",
+            options: ["There is no relationship between X and Y", "A perfect negative linear relationship exists between X and Y", "X is always greater than Y", "The slope of the line is zero", "r² equals -1"],
+            correct: 1
+        },
+        {
+            q: "172. If a residual plot shows no apparent pattern (random scatter around zero), what does this suggest?",
+            options: ["The linear regression model fit is appropriate for the data", "r² must equal 0", "The sample size is invalid", "The slope b₁ is statistically insignificant", "Extrapolation is guaranteed to be exact"],
+            correct: 0
+        },
+        {
+            q: "173. What is the difference between regression analysis and correlation analysis?",
+            options: ["Regression is used for prediction/modeling Y from X; correlation measures the strength and direction of linear association", "Correlation is used only for categorical data; regression is used only for proportions", "Regression always requires r = 1; correlation requires r = 0", "There is no difference between them", "Correlation predicts future Y values; regression only counts frequencies"],
+            correct: 0
+        },
+        {
+            q: "174. Is the correlation coefficient r always positive?",
+            options: ["Yes, r is always ≥ 0", "No, r can range from -1 to +1, including negative values", "Yes, because variance is always positive", "No, r is always between 0 and 0.5", "Yes, in any linear model"],
+            correct: 1
+        },
+        {
+            q: "175. In a simple linear regression model, if the slope is positive (b₁ > 0), what must be true about the correlation coefficient r?",
+            options: ["r must also be positive (r > 0)", "r must be negative (r < 0)", "r must equal 0", "r must equal 1", "r is unrelated to b₁"],
+            correct: 0
+        },
+        {
+            q: "176. Given a discrete random variable X with CDF F(x) = 0 for x ≤ 0, F(x) = x for 0 < x ≤ 1, and F(x) = 1 for x > 1, what is the expected value M(X)?",
+            options: ["1/3", "1", "2/3", "0.5", "0"],
+            correct: 3
+        },
+        {
+            q: "177. For the same distribution (F(x) = x on [0, 1], 0 for x ≤ 0, 1 for x > 1), what is the variance D(X)?",
+            options: ["1/3", "1", "2/3", "0.5", "1/12"],
+            correct: 4
+        },
+        {
+            q: "178. Given CDF F(x) = 0 for x ≤ -1, F(x) = (1/4)x + 1/4 for -1 < x ≤ 3, and F(x) = 1 for x > 3, what is P(0 < X < 2)?",
+            options: ["0.5", "0", "0.25", "1", "2/3"],
+            correct: 0
+        },
+        {
+            q: "179. Given CDF F(x) = 0 for x ≤ -1, F(x) = (1/3)x + 1/3 for -1 < x ≤ 2, and F(x) = 1 for x > 2, what is P(0 < X < 1)?",
+            options: ["0.25", "2/3", "0.5", "1", "1/3"],
+            correct: 4
+        },
+        {
+            q: "180. Given CDF F(x) = 0 for x ≤ 2, F(x) = (1/2)x - 1 for 2 < x ≤ 4, and F(x) = 1 for x > 4, what is P(2 < X < 3)?",
+            options: ["0.25", "0.5", "1/3", "2/3", "1"],
+            correct: 1
+        },
+        {
+            q: "181. A uniform continuous random variable on the interval [a, b] has probability density function f(x) equal to:",
+            options: ["1 / (b - a) on [a, b] and 0 elsewhere", "1 / (b + a) on [a, b] and 0 elsewhere", "b - a on [a, b] and 0 elsewhere", "1 everywhere", "x / (b - a) on [a, b]"],
+            correct: 0
+        },
+        {
+            q: "182. For a continuous random variable X with values in [a, b] and density f(x), what is the formula for expected value M(X)?",
+            options: ["Integral from a to b of x² · f(x) dx", "Integral from a to b of x · f(x) dx", "Integral from a to b of f(x) / x dx", "Integral from a to b of f(x) dx", "b - a"],
+            correct: 1
+        },
+        {
+            q: "183. What is the formula for standard deviation σ(X) in terms of variance D(X)?",
+            options: ["σ(X) = [D(X)]²", "σ(X) = √D(X)", "σ(X) = D(X²)", "σ(X) = M(X)²", "σ(X) = 2 · D(X)"],
+            correct: 1
+        },
+        {
+            q: "184. What is the formula for variance D(X) of a continuous random variable with density f(x)?",
+            options: ["Integral from -∞ to +∞ of [x - M(X)]² · f(x) dx", "Integral from -∞ to +∞ of [x - M(X)] · f(x) dx", "Integral from -∞ to +∞ of f(x) dx", "Integral from 0 to ∞ of x · f(x) dx", "M(X²) + [M(X)]²"],
+            correct: 0
+        },
+        {
+            q: "185. For an exponential distribution with parameter λ > 0, what is the probability density function f(x) for x ≥ 0?",
+            options: ["f(x) = λ · e^(-λx)", "f(x) = e^(-λx)", "f(x) = λ · e^(λx)", "f(x) = 1 / λ", "f(x) = λ² · e^(-λx)"],
+            correct: 0
+        },
+        {
+            q: "186. For an exponential distribution with parameter λ > 0, what is the cumulative distribution function F(x) for x ≥ 0?",
+            options: ["F(x) = 1 - e^(-λx)", "F(x) = e^(-λx)", "F(x) = 1 - e^(λx)", "F(x) = 1 + e^(-λx)", "F(x) = λx"],
+            correct: 0
+        },
+        {
+            q: "187. In the normal density formula f(x) = (1 / (σ√(2π))) · exp(-(x - 2)² / 8), what is the parameter σ?",
+            options: ["3", "1", "2", "2.5", "8"],
+            correct: 2
+        },
+        {
+            q: "188. In the normal density formula f(x) = (1 / (σ√(2π))) · exp(-(x - 3)² / 2), what is the parameter σ?",
+            options: ["3.5", "1", "2", "2.5", "0.5"],
+            correct: 1
+        },
+        {
+            q: "189. In the normal density formula f(x) = (1 / (σ√(2π))) · exp(-(x - 2)² / 6), what is σ²?",
+            options: ["4", "6", "3", "2", "12"],
+            correct: 2
+        },
+        {
+            q: "190. If a normal random variable has mean μ = 3 and variance σ² = 4, what is its probability density function f(x)?",
+            options: ["(1 / (3√(2π))) · exp(-(x + 3)² / 18)", "(1 / (2√(2π))) · exp(-(x - 3)² / 8)", "(1 / (2√(2π))) · exp(-(x + 3)² / 18)", "(1 / (3√(2π))) · exp(-(x - 2)² / 2)", "(1 / (2√(3π))) · exp(-(x + 2)² / 8)"],
+            correct: 1
+        },
+        {
+            q: "191. If a normal random variable has mean μ = 5 and variance σ² = 16, what is its probability density function f(x)?",
+            options: ["(1 / (3√(2π))) · exp(-(x + 3)² / 18)", "(1 / (4√(2π))) · exp(-(x - 5)² / 32)", "(1 / (3√(2π))) · exp(-(x + 5)² / 8)", "(1 / (3√(2π))) · exp(-(x + 5)² / 16)", "(1 / (5√(2π))) · exp(-(x - 4)² / 16)"],
+            correct: 1
+        },
+        {
+            q: "192. Given D(X) = 3, what is D(2X)?",
+            options: ["1", "6", "3", "12", "9"],
+            correct: 3
+        },
+        {
+            q: "193. Given D(X) = 3, what is D(3X)?",
+            options: ["1", "6", "3", "27", "9"],
+            correct: 3
+        },
+        {
+            q: "194. Given D(X) = 2, what is D(3X - 1) if Y = 3X - 1?",
+            options: ["5", "6", "8", "18", "12"],
+            correct: 3
+        },
+        {
+            q: "195. How is the number of permutations A_n^m of m elements selected from n distinct elements in order defined?",
+            options: ["n!", "n! / m!", "(n - m)! / n!", "n! / (n - m)!", "n! / (m!(n - m)!)"],
+            correct: 3
+        },
+        {
+            q: "196. How is the number of permutations P_n of n distinct elements defined?",
+            options: ["n! / (m!(n - m)!)", "n! / (n - m)!", "1 / n!", "n!", "n! / m!"],
+            correct: 3
+        },
+        {
+            q: "197. How is the number of combinations C_n^m of m elements selected from n distinct elements without regard to order defined?",
+            options: ["n! / (m!(n - m)!)", "(n - m)! / n!", "n! / (n - m)!", "n!", "m! / (n!(n - m)!)"],
+            correct: 0
+        },
+        {
+            q: "198. In how many ways can 6 distinct digits {1, 2, 3, 4, 5, 6} be arranged into a 6-digit number without repetition?",
+            options: ["360", "720", "120", "180", "240"],
+            correct: 1
+        },
+        {
+            q: "199. A card is drawn at random from a 36-card deck. What is the probability that it is a diamond (or a specific suit out of 4)?",
+            options: ["1/9", "1/6", "1/3", "1/2", "1/4"],
+            correct: 4
+        },
+        {
+            q: "200. A sample has values {-2, 1, 4} with frequencies {4, 16, 5}. What is the sample size n?",
+            options: ["3", "25", "16", "4", "1"],
+            correct: 1
+        }
+    ];
+
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let flagged = new Array(questions.length).fill(false);
+    let isFinished = false;
+    let timeLeft = TEST_CONFIG.timeMinutes * 60;
+    let timerInterval;
+
+    function init() {
+        document.getElementById('studentFullName').textContent = TEST_CONFIG.studentName;
+        document.getElementById('miniAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('bigAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('subjectName').textContent = TEST_CONFIG.subject;
+        document.getElementById('controlType').textContent = TEST_CONFIG.controlType;
+        document.getElementById('totalTimeText').textContent = `${TEST_CONFIG.timeMinutes} мин.`;
+
+        populateSelect();
+        renderGrid();
+        renderQuestion();
+        updateProgress();
+        startTimer();
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
+    }
+
+    function toggleStudentBody() {
+        const body = document.getElementById('studentCardBody');
+        body.style.display = body.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function toggleAllQuestions() {
+        const panel = document.getElementById('allQuestionsPanel');
+        const list = document.getElementById('allQuestionsList');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+            return;
+        }
+        list.innerHTML = '';
+        questions.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'all-q-item';
+            const status = userAnswers[idx] !== null
+                ? '<span style="color:#00a878; font-weight:600;">Отвечен</span>'
+                : '<span style="color:#999;">Нет ответа</span>';
+            div.innerHTML = `<span><strong>№${idx + 1}.</strong> ${item.q}</span> ${status}`;
+            div.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+                panel.style.display = 'none';
+            };
+            list.appendChild(div);
+        });
+        panel.style.display = 'block';
+    }
+
+    function populateSelect() {
+        const select = document.getElementById('questionSelect');
+        select.innerHTML = '';
+        questions.forEach((_, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = `Вопрос № ${idx + 1}`;
+            select.appendChild(opt);
+        });
+    }
+
+    function jumpToQuestion(val) {
+        currentIdx = parseInt(val, 10);
+        renderQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (isFinished) return;
+            timeLeft--;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                finishTest(true);
+            }
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `00:${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById('questionSelect').value = currentIdx;
+        document.getElementById('questionText').textContent = qData.q;
+
+        const starBtn = document.getElementById('starBtn');
+        starBtn.classList.toggle('active', flagged[currentIdx]);
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        qData.options.forEach((optText, idx) => {
+            const label = document.createElement('label');
+            label.className = 'option-item';
+
+            if (isFinished) {
+                if (idx === qData.correct) {
+                    label.classList.add('correct-ans');
+                } else if (userAnswers[currentIdx] === idx) {
+                    label.classList.add('wrong-ans');
+                }
+            }
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'option';
+            radio.checked = userAnswers[currentIdx] === idx;
+            radio.disabled = isFinished;
+            radio.onchange = () => selectOption(idx);
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(optText));
+            container.appendChild(label);
+        });
+
+        renderGrid();
+    }
+
+    function selectOption(optIdx) {
+        if (isFinished) return;
+        userAnswers[currentIdx] = optIdx;
+        updateProgress();
+        renderGrid();
+    }
+
+    function toggleFlag() {
+        flagged[currentIdx] = !flagged[currentIdx];
+        renderQuestion();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('questionGrid');
+        grid.innerHTML = '';
+
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'grid-btn';
+            btn.textContent = idx + 1;
+
+            if (!isFinished) {
+                if (userAnswers[idx] !== null) btn.classList.add('answered');
+            } else {
+                if (userAnswers[idx] === q.correct) {
+                    btn.classList.add('res-correct');
+                } else {
+                    btn.classList.add('res-wrong');
+                }
+            }
+
+            if (idx === currentIdx) btn.classList.add('current');
+            if (flagged[idx]) btn.classList.add('flagged');
+
+            btn.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+            };
+
+            grid.appendChild(btn);
+        });
+    }
+
+    function updateProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById('progressText').textContent = `Вы ответили на ${answeredCount} из ${questions.length}`;
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        }
+    }
+
+    function finishTest(auto = false) {
+        if (!auto && !confirm('Вы уверены, что хотите завершить тестирование?')) return;
+        isFinished = true;
+        clearInterval(timerInterval);
+
+        let score = 0;
+        questions.forEach((q, idx) => {
+            if (userAnswers[idx] === q.correct) score++;
+        });
+
+        const percent = Math.round((score / questions.length) * 100);
+        document.getElementById('scoreText').textContent = `Результат: ${score} из ${questions.length} (${percent}%)`;
+        document.getElementById('resultBanner').style.display = 'flex';
+        document.getElementById('finishBtn').style.display = 'none';
+
+        renderQuestion();
+    }
+
+    function restartTest() {
+        isFinished = false;
+        currentIdx = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        flagged = new Array(questions.length).fill(false);
+        timeLeft = TEST_CONFIG.timeMinutes * 60;
+        document.getElementById('resultBanner').style.display = 'none';
+        document.getElementById('finishBtn').style.display = 'inline-block';
+        updateProgress();
+        renderQuestion();
+        startTimer();
+    }
+
+    init();
+</script>
+</body>
+</html>
